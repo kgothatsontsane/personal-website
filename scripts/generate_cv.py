@@ -1,11 +1,22 @@
 """Generate ATS-friendly, 2-page CV variants from one master content source.
 
-Usage: python3 scripts/generate_cv.py && bash scripts/generate_cv_pdf.sh
+Usage: python3 scripts/generate_cv.py
 """
+
+import os
+from xml.sax.saxutils import escape
 
 from docx import Document
 from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_TAB_ALIGNMENT
 from docx.shared import Inches, Pt, RGBColor
+from reportlab.lib.colors import HexColor
+from reportlab.lib.enums import TA_LEFT
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle
+from reportlab.lib.units import inch
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
 
 NAME = 'KGOTHATSO NTSANE'
 CONTACT = ('Pretoria, South Africa  |  082-844-7650  |  nvisionfactory@gmail.com  |  '
@@ -118,13 +129,17 @@ VARIANTS = {
 }
 
 
+FONT = 'Poppins'
+FONT_MEDIUM = 'Poppins Medium'
+
+
 def setup(doc):
     sec = doc.sections[0]
     sec.page_width, sec.page_height = Inches(8.27), Inches(11.69)
     sec.top_margin = sec.bottom_margin = Inches(0.6)
     sec.left_margin = sec.right_margin = Inches(0.7)
     normal = doc.styles['Normal']
-    normal.font.name = 'Arial'
+    normal.font.name = FONT
     normal.font.size = Pt(10.5)
     normal.paragraph_format.space_after = Pt(2)
     normal.paragraph_format.line_spacing = 1.12
@@ -145,14 +160,17 @@ def para(doc, text, size=10.5, bold=False, color=None, before=0, after=2, align=
 
 
 def heading(doc, text):
-    para(doc, text.upper(), size=11, bold=True, color=(0x1F, 0x4E, 0x79), before=8, after=3)
+    p = para(doc, text.upper(), size=11, color=(0x1F, 0x4E, 0x79), before=8, after=3)
+    p.runs[0].font.name = FONT_MEDIUM
 
 
 def build(variant_key, spec, path):
     doc = Document()
     setup(doc)
-    para(doc, NAME, size=20, bold=True, after=2)
-    para(doc, spec['title'], size=11.5, bold=True, color=(0x1F, 0x4E, 0x79), after=2)
+    p = para(doc, NAME, size=22, after=2)
+    p.runs[0].font.name = 'Cormorant Garamond SemiBold'
+    p = para(doc, spec['title'], size=11.5, color=(0x1F, 0x4E, 0x79), after=2)
+    p.runs[0].font.name = FONT_MEDIUM
     para(doc, CONTACT, size=9, after=4)
 
     heading(doc, 'Professional Summary')
@@ -204,10 +222,78 @@ def build(variant_key, spec, path):
         p.paragraph_format.tab_stops.add_tab_stop(Inches(7.17), WD_TAB_ALIGNMENT.RIGHT)
         p.add_run(f'{name} — {issuer}\t{year}').font.size = Pt(10)
 
+    for p in doc.paragraphs:
+        for r in p.runs:
+            if not r.font.name:
+                r.font.name = FONT
+
     doc.save(path)
+    print(path)
+
+
+FONT_DIR = os.path.join(os.path.dirname(__file__), 'fonts')
+pdfmetrics.registerFont(TTFont('Poppins', os.path.join(FONT_DIR, 'Poppins-Regular.ttf')))
+pdfmetrics.registerFont(TTFont('Poppins-Medium', os.path.join(FONT_DIR, 'Poppins-Medium.ttf')))
+pdfmetrics.registerFontFamily('Poppins', normal='Poppins', bold='Poppins-Medium')
+pdfmetrics.registerFont(TTFont('Cormorant SemiBold', os.path.join(FONT_DIR, 'CormorantGaramond-SemiBold.ttf')))
+
+BLUE = HexColor('#1F4E79')
+GREY = HexColor('#555555')
+
+
+def ps(name, size, leading, font='Poppins', before=0, after=2, color=None):
+    return ParagraphStyle(name, fontName=font, fontSize=size, leading=leading,
+                          alignment=TA_LEFT, spaceBefore=before, spaceAfter=after,
+                          textColor=color or HexColor('#000000'))
+
+
+S_NAME = ps('name', 22, 26, 'Cormorant SemiBold', after=2)
+S_TITLE = ps('title', 11.5, 14, 'Poppins-Medium', after=2, color=BLUE)
+S_SMALL = ps('small', 9, 11, after=4)
+S_BODY = ps('body', 10.5, 12.6)
+S_HEAD = ps('head', 11, 13, 'Poppins-Medium', before=8, after=3, color=BLUE)
+S_BULLET = ps('bullet', 10.5, 12.6, after=2)
+S_META = ps('meta', 8, 10, after=2, color=GREY)
+S_LINE = ps('line', 10, 12, after=2)
+
+
+def med(text, size=None):
+    return f'<font name="Poppins-Medium">{escape(text)}</font>'
+
+
+def build_pdf(spec, path):
+    story = [
+        Paragraph(escape(NAME), S_NAME),
+        Paragraph(escape(spec['title']), S_TITLE),
+        Paragraph(escape(CONTACT), S_SMALL),
+        Paragraph('PROFESSIONAL SUMMARY', S_HEAD),
+        Paragraph(escape(spec['summary']), S_BODY),
+        Paragraph('CORE SKILLS', S_HEAD),
+    ]
+    for label, content in BASE_SKILLS:
+        story.append(Paragraph(med(label + ': ') + escape(content), S_BODY))
+    story.append(Paragraph('SELECTED PROJECTS', S_HEAD))
+    for title, description, stack in PROJECTS:
+        story.append(Paragraph(med(title), S_BODY))
+        story.append(Paragraph(escape(description), S_BODY))
+        story.append(Paragraph(f'<font color="#555555">{escape("Stack: " + stack)}</font>', S_SMALL))
+    story.append(Paragraph('PROFESSIONAL EXPERIENCE', S_HEAD))
+    for role, company, location, dates, bullets in EXPERIENCE:
+        story.append(Paragraph(med(f'{role} | {company}'), S_BODY))
+        story.append(Paragraph(escape(f'{location}  |  {dates}'), S_META))
+        for b in bullets:
+            story.append(Paragraph('• ' + escape(b), S_BULLET))
+    for section, rows in (('EDUCATION', EDUCATION), ('CERTIFICATIONS', CERTS)):
+        story.append(Paragraph(section, S_HEAD))
+        for name, issuer, year in rows:
+            story.append(Paragraph(escape(f'{name} — {issuer}  |  {year}'), S_LINE))
+    SimpleDocTemplate(path, pagesize=A4, leftMargin=0.7 * inch, rightMargin=0.7 * inch,
+                      topMargin=0.6 * inch, bottomMargin=0.6 * inch,
+                      title=spec['title'], author=NAME).build(story)
     print(path)
 
 
 if __name__ == '__main__':
     for key, spec in VARIANTS.items():
         build(key, spec, f'public/cv/{key}.docx')
+        build_pdf(spec, f'public/cv/{key}.pdf')
