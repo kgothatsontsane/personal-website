@@ -1725,10 +1725,18 @@ body {
 
 .contact-layout {
   display: grid;
-  grid-template-columns: 1fr 1.4fr;
-  gap: 4rem;
-  align-items: start;
+  grid-template-columns: 1fr 1fr;
+  gap: 3rem;
+  align-items: stretch;
 }
+
+.contact-left {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.contact-right { min-width: 0; }
 
 .contact-title {
   font-family: var(--font-display);
@@ -1815,7 +1823,9 @@ a.contact-info-value:hover {
 .contact-options {
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
   gap: 0.5rem;
+  flex: 1;
 }
 
 .contact-option {
