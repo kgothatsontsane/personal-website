@@ -2,6 +2,14 @@ import { motion } from 'framer-motion'
 
 function Meme({ meme }) {
   switch (meme.format) {
+    case 'img':
+      return (
+        <div className="meme meme-img">
+          {meme.top && <span className="meme-impact top">{meme.top}</span>}
+          <img src={meme.src} alt={meme.alt} loading="lazy" decoding="async" />
+          {meme.bottom && <span className="meme-impact bottom">{meme.bottom}</span>}
+        </div>
+      )
     case 'drake':
       return (
         <div className="meme meme-drake">

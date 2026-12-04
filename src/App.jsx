@@ -91,6 +91,21 @@ export default function App() {
     sessionStorage.setItem('booted', '1')
   }, [])
 
+  // ponytail: warm every route chunk on idle so page switches never wait on the network
+  useEffect(() => {
+    const warm = () => {
+      import('./components/About')
+      import('./components/Research')
+      import('./components/Projects')
+      import('./components/Blog')
+      import('./components/Contact')
+      import('./components/Stats')
+      import('./components/Certifications')
+      import('./components/Timeline')
+    }
+    'requestIdleCallback' in window ? requestIdleCallback(warm) : setTimeout(warm, 1200)
+  }, [])
+
   useEffect(() => {
     const [title, url] = META[route]
     document.title = title

@@ -374,6 +374,7 @@ export const blogPosts = [
 
 // One hand-written meme per post, rendered as a CSS "photo card" by BlogMeme.
 // formats: drake { no, yes } | gru { plan: [4] } | brain { steps: [4] } | thisisfine { line } | spiderman { left, right, line } | panik { kalm, panic, kalm2 }
+//          | img { src, alt, top?, bottom? } — classic existing meme templates (imgflip), Impact captions
 export const MEMES = {
   'compose-delusion': {
     format: 'drake',
@@ -385,18 +386,21 @@ export const MEMES = {
     plan: ['Hit 90% coverage', 'Brag in the retro', '40% of seeded bugs escape', 'Hoard the unhappy-path tests'],
   },
   'microservices-data': {
-    format: 'brain',
-    steps: ['Monolith that ships', 'Split along one real seam', 'Twelve services + a saga chorus', '“It was a data problem all along”'],
+    format: 'img',
+    src: 'https://i.imgflip.com/2ybua0.png',
+    alt: 'Tuxedo Winnie the Pooh, monocle and top hat, looking refined',
+    bottom: 'I would like a twelve-service saga chorus, please',
   },
   'logs-betray': {
     format: 'thisisfine',
     line: 'Token in a stack trace. This is fine.',
   },
   'redis-default': {
-    format: 'panik',
-    kalm: 'Postgres for everything',
-    panic: 'p99 latency at 2am',
-    kalm2: 'One INCR + a TTL',
+    format: 'img',
+    src: 'https://i.imgflip.com/1nck6k.jpg',
+    alt: 'Sleeping Shaq ignores the first option, then wakes up approving the second',
+    top: '300-line cache layer',
+    bottom: 'One INCR + a TTL',
   },
   'cache-invalidations': {
     format: 'gru',
@@ -434,9 +438,10 @@ export const MEMES = {
     kalm2: 'Fuzz it like a hostile intern',
   },
   'typescript-backend-yes': {
-    format: 'drake',
-    no: '`any` at the trust boundary',
-    yes: 'zod parse or the door stays shut',
+    format: 'img',
+    src: 'https://i.imgflip.com/24y43o.jpg',
+    alt: 'Steven Crowder sitting at a table with a sign, Change My Mind format',
+    bottom: 'Types at the trust boundary are worth it',
   },
   'threat-model-first': {
     format: 'drake',
@@ -458,28 +463,35 @@ export const MEMES = {
     steps: ['Boring stack, decade-old parts', 'Pager silent at 3am', 'The clever stack gets rewritten back to boring', 'Galaxy mind: the invoices keep coming'],
   },
   'postmortems-die': {
-    format: 'thisisfine',
-    line: '"Root cause: human error." This is fine.',
+    format: 'img',
+    src: 'https://i.imgflip.com/38el31.jpg',
+    alt: 'Guy progressively applying clown makeup in four stages',
+    top: 'Root cause: human error',
+    bottom: 'Same bug ships again next sprint',
   },
   'migrations-weekend': {
-    format: 'panik',
-    kalm: 'Small schema change, one afternoon',
-    panic: 'Friday, 23:47, one lock, all of prod',
-    kalm2: 'Expand this week, contract never-soon',
+    format: 'img',
+    src: 'https://i.imgflip.com/2kbn1e.jpg',
+    alt: 'Surprised Pikachu, mouth open in shock',
+    top: 'Runs the big migration on a Friday',
+    bottom: '*locks all of prod*',
   },
   'abstraction-one-user': {
     format: 'brain',
     steps: ['Spot near-duplicate code', 'Extract a plugin framework', 'Second caller never arrives', 'Delete it, ship the boring version'],
   },
   'ci-ninety-seconds': {
-    format: 'spiderman',
-    left: 'Cache the CI properly',
-    right: 'Buy everyone faster laptops',
-    line: 'only one of us is finished by lunch',
+    format: 'img',
+    src: 'https://i.imgflip.com/1g8my4.jpg',
+    alt: 'Sweating guy hovering between two red buttons, Two Buttons format',
+    top: 'Cache the CI properly',
+    bottom: 'Buy everyone faster laptops',
   },
   'dependency-debt': {
-    format: 'drake',
-    no: '"We audit dependencies manually"',
-    yes: 'Dependabot PR merged before lunch',
+    format: 'img',
+    src: 'https://i.imgflip.com/1ur9b0.jpg',
+    alt: 'Distracted boyfriend checking out another woman while his girlfriend glares',
+    top: 'Manual dependency audit',
+    bottom: 'One green Dependabot PR',
   },
 }

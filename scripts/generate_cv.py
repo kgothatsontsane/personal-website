@@ -1,0 +1,213 @@
+"""Generate ATS-friendly, 2-page CV variants from one master content source.
+
+Usage: python3 scripts/generate_cv.py && bash scripts/generate_cv_pdf.sh
+"""
+
+from docx import Document
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_TAB_ALIGNMENT
+from docx.shared import Inches, Pt, RGBColor
+
+NAME = 'KGOTHATSO NTSANE'
+CONTACT = ('Pretoria, South Africa  |  082-844-7650  |  nvisionfactory@gmail.com  |  '
+           'linkedin.com/in/kgothatsontsane  |  kgothatso.me')
+
+PROJECTS = [
+    ('Insight — AI-Powered Insider Threat Detection (2026)  |  insight.kgothatso.me',
+     'Explainable AI for insider threat detection. Stacking ensemble (RF + XGBoost + LightGBM + '
+     'CatBoost via logistic-regression meta-learner), FGSM/PGD adversarial training, SHAP + LIME '
+     'dual explainability, MITRE ATT&CK mapping with forensic-ready audit trails.',
+     'Python, XGBoost, LightGBM, SHAP, LIME, React'),
+    ('CyberLaw Finder — AI-Powered Cybercrime Law Search (2026)  |  cyberlaw.kgothatso.me',
+     'Semantic search across South African, US and EU cybercrime statutes. Sentence-transformers NLP '
+     'finds relevant law from plain-language incident descriptions without keyword overlap. '
+     '96 statutes indexed, 3 jurisdictions.',
+     'Next.js, Python, sentence-transformers, AI Search'),
+]
+
+EXPERIENCE = [
+    ('Full Stack Software Engineer — Backend Focus', 'Nazwo Digital', 'Remote, Johannesburg', '2024 — 2025', [
+        'Shipped 5+ production-grade web applications with Python, JavaScript, React and Node.js.',
+        'Designed REST APIs and system architecture; worked through design reviews and agile standups.',
+        'Containerised services with Docker and used PostgreSQL for relational data modelling.',
+        'Owned features end-to-end in a delivery team with shared code review and release responsibility.',
+    ]),
+    ('Full-Stack Engineer / DevOps', 'Open Mic Productions', 'Southern Africa', '2018 — 2024', [
+        'Built and maintained full-stack applications for media and entertainment clients across Southern Africa.',
+        'Migrated a monolith to microservices on AWS; cut API response times 25% via query optimisation and caching.',
+        'Implemented CI/CD pipelines, Git-based workflows and cloud deployments.',
+        'Mentored and paired with junior engineers through code reviews and technical guidance.',
+    ]),
+    ('System Admin / Web Developer', 'SubbieNet (Pty) Ltd.', 'Pretoria', '2015 — 2017', [
+        'Administered Windows/Linux servers and office networks; supported staff across departments.',
+        'Reduced ticket resolution time 40% through structured triage and tracking.',
+        'Rebuilt the company website with HTML, CSS and JavaScript.',
+    ]),
+]
+
+EDUCATION = [
+    ('BScHons in Computer Science (completing 2026)', 'University of Pretoria', '2026'),
+    ("Bachelor's Degree in Computing", 'University of South Africa', '2024'),
+]
+
+CERTS = [
+    ('Google Cybersecurity Professional Certificate', 'Google', '2026'),
+    ('Microsoft Azure Developer Associate (AZ-204)', 'Microsoft', '2026'),
+    ('Microsoft AI Fundamentals (AI-900)', 'Microsoft', '2026'),
+    ('Microsoft Azure Fundamentals (AZ-900)', 'Microsoft', '2025'),
+    ('Full Stack Software Engineering (Back End)', 'ALX | Holberton', '2025'),
+    ('CompTIA A+ (Mobile Engineering)', 'CompTIA', '2025'),
+    ('Asana Workflow Specialist', 'Asana', '2025'),
+    ('Google Analytics Certification', 'Google', '2024'),
+]
+
+BASE_SKILLS = [
+    ('Languages & Frameworks', 'JavaScript (ES6+), TypeScript, Python, React, Node.js, Express.js, '
+     'Next.js, C# / ASP.NET, Java / Spring Boot, Angular, HTML5, CSS3'),
+    ('Backend & Data', 'REST API design, PostgreSQL, MongoDB, Redis, data modelling, GraphQL, '
+     'API integrations, performance optimisation'),
+    ('Cloud & DevOps', 'AWS, Azure, Docker, CI/CD pipelines, Git, containers, monitoring, '
+     'deployment automation, Linux'),
+    ('Additional strengths', 'AI-assisted development (Claude Code, Cursor), prompt engineering, '
+     'threat modelling, secure coding, vulnerability management, incident response, code reviews, '
+     'mentoring, agile delivery'),
+]
+
+VARIANTS = {
+    'senior-fullstack': {
+        'title': 'Senior Full-Stack Engineer — React / Node.js',
+        'summary': 'Full-stack engineer with 7+ years delivering production web applications across '
+                   'media, e-commerce and enterprise. Strong JavaScript (ES6+), Node.js/Express and React, '
+                   'with TypeScript, Python, REST API design and relational/NoSQL databases. Ships scalable '
+                   'features end-to-end — from data model and API to responsive UI — with Docker, AWS/Azure '
+                   'and CI/CD. Threat-models before coding, reviews code, and mentors junior developers.',
+    },
+    'ai-first-fullstack': {
+        'title': 'Full Stack Software Engineer — AI-First & Secure Systems',
+        'summary': 'Full-stack engineer with 7+ years building and scaling production software, now focused '
+                   'on AI-first delivery: orchestrating AI coding agents (Claude Code, Cursor), reviewing and '
+                   'debugging generated code, and guiding implementation toward secure, maintainable architecture. '
+                   'Hands-on with React, Node.js, Python, TypeScript, cloud deployment and application security. '
+                   'Comfortable owning technical decisions, product direction and end-to-end delivery in remote, '
+                   'autonomous teams.',
+    },
+    'dotnet-fullstack': {
+        'title': 'Senior Full Stack .NET Developer',
+        'summary': 'Full-stack engineer with 7+ years across C#/ASP.NET, TypeScript and modern web clients '
+                   '(React, Angular, JavaScript, CSS), backed by REST APIs, SQL/NoSQL data and cloud delivery. '
+                   'Leads small development teams, breaks requirements into deliverables, conducts code reviews '
+                   'and mentors juniors while staying hands-on. Experienced with Agile delivery, testable code '
+                   'and automated CI/CD in enterprise environments.',
+    },
+    'engineering-lead': {
+        'title': 'Software Engineering Lead — Hands-On Full Stack',
+        'summary': 'Hands-on engineering lead with 8+ years in software development, including team leadership, '
+                   'mentoring and delivery ownership. Splits time between coding and allocating work, coaching '
+                   'developers, running code reviews and maintaining quality standards. Strong full-stack background '
+                   'in APIs, databases and integrations (Java/Spring Boot, React, TypeScript), cloud deployments '
+                   'on AWS/Azure, production support and incident resolution. Translates roadmaps into clear '
+                   'milestones and communicates risks and progress to management.',
+    },
+    'ecommerce-fullstack': {
+        'title': 'Senior Full-Stack Developer — E-commerce & Scalable Web',
+        'summary': 'Senior full-stack developer with 7+ years designing, developing and deploying both frontend '
+                   'and backend components for web commerce and client-facing platforms. React and Node.js/Express '
+                   'on the front and back, with PostgreSQL/MongoDB, REST APIs, Docker and AWS/Azure. Focused on '
+                   'performance, scalability and clean architecture; drives technical decisions, mentors junior '
+                   'developers and collaborates with product and design in hybrid teams.',
+    },
+}
+
+
+def setup(doc):
+    sec = doc.sections[0]
+    sec.page_width, sec.page_height = Inches(8.27), Inches(11.69)
+    sec.top_margin = sec.bottom_margin = Inches(0.6)
+    sec.left_margin = sec.right_margin = Inches(0.7)
+    normal = doc.styles['Normal']
+    normal.font.name = 'Arial'
+    normal.font.size = Pt(10.5)
+    normal.paragraph_format.space_after = Pt(2)
+    normal.paragraph_format.line_spacing = 1.12
+
+
+def para(doc, text, size=10.5, bold=False, color=None, before=0, after=2, align=None):
+    p = doc.add_paragraph()
+    p.paragraph_format.space_before = Pt(before)
+    p.paragraph_format.space_after = Pt(after)
+    if align is not None:
+        p.alignment = align
+    r = p.add_run(text)
+    r.bold = bold
+    r.font.size = Pt(size)
+    if color:
+        r.font.color.rgb = RGBColor(*color)
+    return p
+
+
+def heading(doc, text):
+    para(doc, text.upper(), size=11, bold=True, color=(0x1F, 0x4E, 0x79), before=8, after=3)
+
+
+def build(variant_key, spec, path):
+    doc = Document()
+    setup(doc)
+    para(doc, NAME, size=20, bold=True, after=2)
+    para(doc, spec['title'], size=11.5, bold=True, color=(0x1F, 0x4E, 0x79), after=2)
+    para(doc, CONTACT, size=9, after=4)
+
+    heading(doc, 'Professional Summary')
+    para(doc, spec['summary'])
+
+    heading(doc, 'Core Skills')
+    for label, content in BASE_SKILLS:
+        p = doc.add_paragraph()
+        p.paragraph_format.space_after = Pt(0)
+        r = p.add_run(label + ': ')
+        r.bold = True
+        r.font.size = Pt(10.5)
+        r = p.add_run(content)
+        r.font.size = Pt(10.5)
+
+    heading(doc, 'Selected Projects')
+    for title, description, stack in PROJECTS:
+        para(doc, title, bold=True)
+        para(doc, description)
+        p = para(doc, '')
+        r = p.add_run('Stack: ' + stack)
+        r.italic = True
+        r.font.size = Pt(9.5)
+
+    heading(doc, 'Professional Experience')
+    for role, company, location, dates, bullets in EXPERIENCE:
+        para(doc, f'{role} | {company}', bold=True)
+        p = para(doc, '')
+        p.paragraph_format.tab_stops.add_tab_stop(Inches(7.17), WD_TAB_ALIGNMENT.RIGHT)
+        r = p.add_run(f'{location}\t{dates}')
+        r.font.size = Pt(8)
+        r.italic = True
+        for b in bullets:
+            p = doc.add_paragraph()
+            p.paragraph_format.space_after = Pt(2)
+            p.paragraph_format.line_spacing = 1.12
+            r = p.add_run('• ' + b)
+            r.font.size = Pt(10.5)
+
+    heading(doc, 'Education')
+    for name, issuer, year in EDUCATION:
+        p = para(doc, '')
+        p.paragraph_format.tab_stops.add_tab_stop(Inches(7.17), WD_TAB_ALIGNMENT.RIGHT)
+        p.add_run(f'{name} — {issuer}\t{year}').font.size = Pt(10)
+
+    heading(doc, 'Certifications')
+    for name, issuer, year in CERTS:
+        p = para(doc, '')
+        p.paragraph_format.tab_stops.add_tab_stop(Inches(7.17), WD_TAB_ALIGNMENT.RIGHT)
+        p.add_run(f'{name} — {issuer}\t{year}').font.size = Pt(10)
+
+    doc.save(path)
+    print(path)
+
+
+if __name__ == '__main__':
+    for key, spec in VARIANTS.items():
+        build(key, spec, f'public/cv/{key}.docx')

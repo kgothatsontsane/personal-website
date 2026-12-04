@@ -42,6 +42,14 @@ const timelines = [
   { value: 'flex', label: 'Flexible' },
 ]
 
+const CV_VARIANTS = [
+  { label: 'Senior Full-Stack (React/Node)', href: '/cv/senior-fullstack.pdf' },
+  { label: 'AI-First Full Stack', href: '/cv/ai-first-fullstack.pdf' },
+  { label: '.NET Full Stack', href: '/cv/dotnet-fullstack.pdf' },
+  { label: 'Engineering Lead', href: '/cv/engineering-lead.pdf' },
+  { label: 'E-commerce Full Stack', href: '/cv/ecommerce-fullstack.pdf' },
+]
+
 const RATE_LIMIT_MS = 60_000
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -166,6 +174,31 @@ export default function Contact() {
                 <div className="contact-option-sub">Phone or video, 30 min</div>
               </div>
             </a>
+          </div>
+
+          <div style={{ marginTop: '1.3rem' }}>
+            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.65rem', color: 'var(--fg-dim)', letterSpacing: '1.5px', textTransform: 'uppercase', marginBottom: '0.6rem' }}>
+              CV variants — pick the closest role
+            </div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+              {CV_VARIANTS.map(v => (
+                <a
+                  key={v.href}
+                  href={v.href}
+                  download
+                  style={{
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: '0.7rem',
+                    color: 'var(--fg-secondary)',
+                    border: '1px solid var(--border)',
+                    padding: '6px 10px',
+                    textDecoration: 'none',
+                  }}
+                >
+                  {v.label} ↓
+                </a>
+              ))}
+            </div>
           </div>
         </motion.div>
 

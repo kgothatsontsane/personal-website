@@ -42,13 +42,20 @@ export default function ConfettiCanvas() {
     const onClick = (e) => {
       if (e.target.closest('a[download]')) {
         createBurst(e.clientX, e.clientY)
+        if (animRef.current == null) animRef.current = requestAnimationFrame(draw)
       }
     }
     window.addEventListener('click', onClick)
 
     const draw = () => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height)
       particlesRef.current = particlesRef.current.filter(p => p.life > 0)
+      if (particlesRef.current.length === 0) {
+        // ponytail: idle = zero work; restart loop on next burst
+        ctx.clearRect(0, 0, canvas.width, canvas.height)
+        animRef.current = null
+        return
+      }
+      ctx.clearRect(0, 0, canvas.width, canvas.height)
       for (const p of particlesRef.current) {
         ctx.save()
         ctx.translate(p.x, p.y)
@@ -65,7 +72,7 @@ export default function ConfettiCanvas() {
       }
       animRef.current = requestAnimationFrame(draw)
     }
-    draw()
+    // No idle loop — the canvas stays blank until a burst starts it.
 
     return () => {
       cancelAnimationFrame(animRef.current)
