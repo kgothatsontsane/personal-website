@@ -98,7 +98,7 @@ function Meme({ meme }) {
 
 export default function BlogMeme({ meme, index }) {
   if (!meme) return null
-  const credit = meme.format === 'img' ? 'classic template' : 'GTAno meme'
+  const credit = 'Meme by Kgothatso Ntsane'
   return (
     <m.figure
       className="meme-card"
