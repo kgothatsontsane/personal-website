@@ -1,4 +1,4 @@
-const CACHE = 'kgothatso-v3';
+const CACHE = 'kgothatso-v4';
 const PREFIX = 'kgothatso-';
 const ASSETS = ['/', '/index.html', '/favicon.svg', '/og.png'];
 

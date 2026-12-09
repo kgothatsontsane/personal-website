@@ -21,9 +21,10 @@ function TypingRole() {
 
   useEffect(() => () => clearTimeout(holdRef.current), [])
 
+  // ponytail: reduced-motion users see the full first title static (never a mid-word freeze)
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setText(roles[roleIdx])
+      if (text === '') setText(roles[roleIdx])
       return
     }
     const current = roles[roleIdx]
