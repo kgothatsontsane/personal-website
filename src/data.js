@@ -1,6 +1,6 @@
 export const personalInfo = {
   name: 'KGOTHATSO NTSANE',
-  tagline: 'Senior Full-Stack Engineer',
+  tagline: 'AI First - Full-Stack Engineer',
   location: 'Pretoria, South Africa',
   missionCount: 7,
   specialties: 'React, Node.js, TypeScript, C#/.NET, Java/Spring, AI & Security',
@@ -141,7 +141,7 @@ export const certifications = [
 ]
 
 export const education = [
-  { name: "BScHons in Computer Science (currently completing)", issuer: 'University of Pretoria', year: '2026' },
+  { name: "BScHons in Computer Science", issuer: 'University of Pretoria', year: '2026' },
   { name: "Bachelor's Degree in Computing", issuer: 'University of South Africa', year: '2024' },
 ]
 
@@ -169,7 +169,7 @@ export const serviceRecord = [
   {
     year: '2015 — 2017',
     company: 'SubbieNet (Pty) Ltd.',
-    role: 'System Admin',
+    role: 'System Admin / Web Developer',
     location: 'Pretoria',
     description: 'First IT role. Kept servers and office networks running, helped staff across departments with day-to-day tech issues (−40% resolution time through ticketing), and rebuilt the company site — this is where I learnt that great software = people + code.',
     highlights: ['Day-to-day support across departments', 'Server & network admin (Windows/Linux)', 'Ticketing −40% resolution time'],
@@ -185,13 +185,3 @@ export const contactInfo = {
   linkedin: 'linkedin.com/in/kgothatsontsane',
   twitter: null,
 }
-
-export const loadingMessages = [
-  'Compiling portfolio assets...',
-  'Initializing dev environment...',
-  'Loading project data...',
-  'Establishing connection...',
-  'Calibrating display...',
-  'Syncing experience...',
-  'Ready to ship.',
-]

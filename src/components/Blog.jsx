@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import { blogPosts, MEMES } from '../researchData'
 import BlogMeme from './BlogMeme'
 
@@ -15,31 +15,34 @@ function fmtDate(d) {
 function PostCard({ p, index, featured, open, setOpen }) {
   const isOpen = open === p.id
   return (
-    <motion.article className={`blog-item${featured ? ' blog-featured' : ''}`} variants={child}>
-      <button
-        className="blog-head"
-        onClick={() => setOpen(isOpen ? null : p.id)}
-        aria-expanded={isOpen}
-      >
-        <div className="blog-head-main">
-          <div className="blog-head-meta">
-            <span className="blog-tag">{p.tag}</span>
-            <span className="blog-date">{fmtDate(p.date)}</span>
-            <span className="blog-mins">{p.readMins} min</span>
-          </div>
-          <h3 className="blog-title">{p.title}</h3>
-          <p className="blog-excerpt">{p.excerpt}</p>
-        </div>
-        <span className={`blog-chevron${isOpen ? ' open' : ''}`} aria-hidden="true" />
-      </button>
+    <m.article className={`blog-item${featured ? ' blog-featured' : ''}`} variants={child}>
+      <h3 className="blog-heading">
+        <button
+          className="blog-head"
+          onClick={() => setOpen(isOpen ? null : p.id)}
+          aria-expanded={isOpen}
+          aria-controls={`blog-body-${p.id}`}
+        >
+          <span className="blog-head-main">
+            <span className="blog-head-meta">
+              <span className="blog-tag">{p.tag}</span>
+              <span className="blog-date">{fmtDate(p.date)}</span>
+              <span className="blog-mins">{p.readMins} min</span>
+            </span>
+            <span className="blog-title">{p.title}</span>
+            <span className="blog-excerpt">{p.excerpt}</span>
+          </span>
+          <span className={`blog-chevron${isOpen ? ' open' : ''}`} aria-hidden="true" />
+        </button>
+      </h3>
       <BlogMeme meme={MEMES[p.id]} index={index} />
       {isOpen && (
-        <div className="blog-body">
+        <div className="blog-body" id={`blog-body-${p.id}`}>
           {p.body.map((para, i) => <p key={i}>{para}</p>)}
           <div className="blog-end">— KG</div>
         </div>
       )}
-    </motion.article>
+    </m.article>
   )
 }
 
@@ -48,7 +51,7 @@ export default function Blog() {
   const posts = useMemo(() => [...blogPosts].sort((a, b) => b.date.localeCompare(a.date)), [])
 
   return (
-    <motion.section
+    <m.section
       id="blog"
       className="section"
       variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.06 } } }}
@@ -56,24 +59,24 @@ export default function Blog() {
       whileInView="visible"
       viewport={{ once: true, amount: 0.05 }}
     >
-      <motion.div className="section-label" variants={child}>// DISPATCHES</motion.div>
-      <motion.h2 className="section-title" variants={child}>
+      <m.div className="section-label" variants={child}>// DISPATCHES</m.div>
+      <m.h1 className="section-title" variants={child}>
         Field <span>Notes</span>
-      </motion.h2>
+      </m.h1>
 
-      <motion.p className="blog-intro" variants={child}>
+      <m.p className="blog-intro" variants={child}>
         Opinions earned the hard way, on production systems — backend, devops, security,
         forensics and the occasional heresy. I change my mind when the logs do.
-      </motion.p>
+      </m.p>
 
-      <motion.div className="blog-board" variants={child}>
+      <m.div className="blog-board" variants={child}>
         <PostCard p={posts[0]} index={0} featured open={open} setOpen={setOpen} />
         <div className="blog-grid">
           {posts.slice(1).map((p, i) => (
             <PostCard key={p.id} p={p} index={i + 1} open={open} setOpen={setOpen} />
           ))}
         </div>
-      </motion.div>
-    </motion.section>
+      </m.div>
+    </m.section>
   )
 }

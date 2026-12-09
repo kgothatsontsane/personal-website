@@ -1,5 +1,5 @@
-import { useRef, useEffect, useState } from 'react'
-import { motion } from 'framer-motion'
+import { useRef, useEffect } from 'react'
+import { m } from 'framer-motion'
 import { missions } from '../data'
 
 const stagger = {
@@ -14,7 +14,6 @@ const child = {
 
 function TiltCard({ children, className = '', style = {} }) {
   const ref = useRef(null)
-  const [tilt, setTilt] = useState({})
 
   useEffect(() => {
     const el = ref.current
@@ -23,16 +22,16 @@ function TiltCard({ children, className = '', style = {} }) {
       const rect = el.getBoundingClientRect()
       const x = (e.clientX - rect.left) / rect.width - 0.5
       const y = (e.clientY - rect.top) / rect.height - 0.5
-      setTilt({ transform: `perspective(800px) rotateY(${x * 5}deg) rotateX(${-y * 5}deg)` })
+      el.style.transform = `perspective(800px) rotateY(${x * 5}deg) rotateX(${-y * 5}deg)`
     }
-    const onLeave = () => setTilt({})
-    el.addEventListener('mousemove', onMove)
+    const onLeave = () => { el.style.transform = '' }
+    el.addEventListener('mousemove', onMove, { passive: true })
     el.addEventListener('mouseleave', onLeave)
     return () => { el.removeEventListener('mousemove', onMove); el.removeEventListener('mouseleave', onLeave) }
   }, [])
 
   return (
-    <div ref={ref} className={className} style={{ ...style, ...tilt, transition: 'transform 0.2s ease-out' }}>
+    <div ref={ref} className={className} style={{ ...style, transition: 'transform 0.2s ease-out' }}>
       {children}
     </div>
   )
@@ -103,7 +102,7 @@ function MissionCard({ m, large = false }) {
 
 export default function Projects() {
   return (
-    <motion.section
+    <m.section
       id="projects"
       className="section"
       variants={stagger}
@@ -111,16 +110,16 @@ export default function Projects() {
       whileInView="visible"
       viewport={{ once: true, amount: 0.1 }}
     >
-      <motion.div className="section-label" variants={child}>// PORTFOLIO</motion.div>
-      <motion.h2 className="section-title" variants={child}>
+      <m.div className="section-label" variants={child}>// PORTFOLIO</m.div>
+      <m.h1 className="section-title" variants={child}>
         Selected <span>Projects</span>
-      </motion.h2>
+      </m.h1>
 
-      <motion.div className="projects-grid-bento" variants={child}>
+      <m.div className="projects-grid-bento" variants={child}>
         {missions.map((m, i) => (
           <MissionCard key={m.id} m={m} large={i === 0} />
         ))}
-      </motion.div>
-    </motion.section>
+      </m.div>
+    </m.section>
   )
 }

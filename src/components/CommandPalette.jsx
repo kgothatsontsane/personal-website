@@ -1,5 +1,5 @@
-import { useState, useEffect, useRef } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { useState, useEffect, useRef, useCallback } from 'react'
+import { m, AnimatePresence } from 'framer-motion'
 import { navigate, useRoute } from '../router'
 
 const routes = [
@@ -15,20 +15,20 @@ const routes = [
   { path: '/contact', label: 'Contact', shortcut: 'E' },
 ]
 
-// After switching pages the target section may still be lazy-loading; poll briefly.
+const behavior = () =>
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+
 function scrollToAnchor(id, tries = 0) {
   const el = document.getElementById(id)
-  if (el) {
-    el.scrollIntoView({ behavior: 'smooth' })
-  } else if (tries < 20) {
-    setTimeout(() => scrollToAnchor(id, tries + 1), 100)
-  }
+  if (el) el.scrollIntoView({ behavior: behavior() })
+  else if (tries < 20) setTimeout(() => scrollToAnchor(id, tries + 1), 100)
 }
 
 export default function CommandPalette({ open, setOpen }) {
   const [query, setQuery] = useState('')
   const inputRef = useRef(null)
-
+  const panelRef = useRef(null)
+  const restoreRef = useRef(null)
   const route = useRoute()
 
   const filtered = routes.filter(s =>
@@ -36,35 +36,56 @@ export default function CommandPalette({ open, setOpen }) {
     s.path.toLowerCase().includes(query.toLowerCase())
   )
 
-  useEffect(() => {
-    const onKey = (e) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
-        e.preventDefault()
-        setOpen(o => !o)
-      }
-      if (e.key === 'Escape') setOpen(false)
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [setOpen])
-
-  useEffect(() => {
-    if (open) {
-      setQuery('')
-      setTimeout(() => inputRef.current?.focus(), 50)
-    }
-  }, [open])
-
-  const go = (r) => {
+  const go = useCallback((r) => {
     setOpen(false)
     if (r.path !== route) navigate(r.path)
     if (r.anchor) scrollToAnchor(r.anchor)
+  }, [route, setOpen])
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (document.querySelector('.loading-screen')) return
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        setOpen(o => !o)
+        return
+      }
+      if (e.key === 'Escape') { setOpen(false); return }
+      if (open) return
+      const tag = e.target?.tagName
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.metaKey || e.ctrlKey || e.altKey) return
+      const hit = routes.find(r => r.shortcut.toLowerCase() === e.key.toLowerCase())
+      if (hit) { e.preventDefault(); go(hit) }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [setOpen, open, go])
+
+  useEffect(() => {
+    if (open) {
+      restoreRef.current = document.activeElement
+      setQuery('')
+      setTimeout(() => inputRef.current?.focus(), 50)
+    } else if (restoreRef.current) {
+      restoreRef.current.focus?.({ preventScroll: true })
+      restoreRef.current = null
+    }
+  }, [open])
+
+  const onPanelKey = (e) => {
+    if (e.key !== 'Tab') return
+    const focusable = panelRef.current?.querySelectorAll('input, button')
+    if (!focusable?.length) return
+    const first = focusable[0]
+    const last = focusable[focusable.length - 1]
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus() }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
   }
 
   return (
     <AnimatePresence>
       {open && (
-        <motion.div
+        <m.div
           className="cmd-overlay"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -72,8 +93,13 @@ export default function CommandPalette({ open, setOpen }) {
           transition={{ duration: 0.15 }}
           onClick={() => setOpen(false)}
         >
-          <motion.div
+          <m.div
+            ref={panelRef}
             className="cmd-panel"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Quick navigation"
+            onKeyDown={onPanelKey}
             initial={{ opacity: 0, scale: 0.95, y: -10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: -10 }}
@@ -81,41 +107,34 @@ export default function CommandPalette({ open, setOpen }) {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="cmd-input-wrap">
-              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="var(--fg-dim)" strokeWidth="1.5">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="var(--fg-dim)" strokeWidth="1.5" aria-hidden="true">
                 <circle cx="6" cy="6" r="5" />
                 <line x1="10" y1="10" x2="13" y2="13" />
               </svg>
               <input
                 ref={inputRef}
                 className="cmd-input"
+                aria-label="Search pages"
                 placeholder="Navigate to..."
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={(e) => {
-                  if (e.key === 'Enter' && filtered.length > 0) {
-                    go(filtered[0])
-                  }
+                  if (e.key === 'Enter' && filtered.length > 0) go(filtered[0])
                 }}
               />
               <span className="cmd-hint">ESC</span>
             </div>
             <div className="cmd-results">
               {filtered.map((s) => (
-                <button
-                  key={s.label}
-                  className="cmd-result"
-                  onClick={() => go(s)}
-                >
+                <button key={s.label} className="cmd-result" onClick={() => go(s)}>
                   <span className="cmd-result-label">{s.label}</span>
                   <span className="cmd-result-shortcut">{s.shortcut}</span>
                 </button>
               ))}
-              {filtered.length === 0 && (
-                <div className="cmd-empty">No results found</div>
-              )}
+              {filtered.length === 0 && <div className="cmd-empty">No results found</div>}
             </div>
-          </motion.div>
-        </motion.div>
+          </m.div>
+        </m.div>
       )}
     </AnimatePresence>
   )

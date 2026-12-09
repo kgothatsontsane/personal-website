@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 
 const skills = [
   'React', 'TypeScript', 'JavaScript', 'Node.js', 'Express.js', 'Next.js', 'Python',
@@ -24,7 +24,7 @@ export default function LearningMarquee() {
     <div className="marquee-section">
 
       <div className="marquee-track">
-        <motion.div
+        <m.div
           className="marquee-content"
           variants={marqueeVariants}
           initial="hidden"
@@ -32,11 +32,11 @@ export default function LearningMarquee() {
           viewport={{ once: true }}
         >
           {[...skills, ...skills].map((skill, i) => (
-            <motion.span key={i} className="marquee-tag" variants={tagVariants}>
+            <m.span key={i} className="marquee-tag" variants={tagVariants}>
               {skill}
-            </motion.span>
+            </m.span>
           ))}
-        </motion.div>
+        </m.div>
       </div>
     </div>
   )

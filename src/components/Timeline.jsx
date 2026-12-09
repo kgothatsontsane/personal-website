@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { motion, useScroll, useTransform } from 'framer-motion'
+import { m, useScroll, useTransform } from 'framer-motion'
 import { serviceRecord } from '../data'
 
 const child = {
@@ -17,31 +17,30 @@ export default function Timeline() {
   const height = useTransform(scrollYProgress, [0, 1], ['0%', '100%'])
 
   return (
-    <motion.section
+    <m.section
       id="timeline"
       className="section"
       variants={stagger}
       initial={false}
       whileInView="visible"
       viewport={{ once: true, amount: 0.08 }}
-      ref={ref}
     >
-      <motion.div className="section-label" variants={child}>// EXPERIENCE</motion.div>
-      <motion.h2 className="section-title" variants={child}>
+      <m.div className="section-label" variants={child}>// EXPERIENCE</m.div>
+      <m.h2 className="section-title" variants={child}>
         Where I've <span>Worked</span>
-      </motion.h2>
-      <motion.p variants={child} style={{ fontFamily: 'var(--font-mono)', fontSize: '0.75rem', color: 'var(--fg-muted)', maxWidth: '640px', lineHeight: 1.7, marginBottom: '3rem' }}>
+      </m.h2>
+      <m.p variants={child} style={{ fontFamily: 'var(--font-mono)', fontSize: '0.75rem', color: 'var(--fg-muted)', maxWidth: '640px', lineHeight: 1.7, marginBottom: '3rem' }}>
         Three chapters. Each one shipped work that people actually used — from fixing servers to scaling platforms.
-      </motion.p>
+      </m.p>
 
       <div className="timeline-v-wrap" ref={ref}>
         <div className="timeline-v-line" aria-hidden="true">
-          <motion.div className="timeline-v-progress" style={{ height }} />
+          <m.div className="timeline-v-progress" style={{ height }} />
         </div>
 
         <div className="timeline-v-track">
           {serviceRecord.map((e, i) => (
-            <motion.div key={i} className="timeline-v-card" variants={child}>
+            <m.div key={i} className="timeline-v-card" variants={child}>
               <div className="timeline-v-dot" aria-hidden="true">
                 <span className="timeline-v-dot-core" />
                 <span className="timeline-v-dot-ring" />
@@ -72,10 +71,10 @@ export default function Timeline() {
               <div className="timeline-v-foot">
                 <span className="timeline-v-status"><span className="timeline-v-status-dot" /> {e.status}</span>
               </div>
-            </motion.div>
+            </m.div>
           ))}
         </div>
       </div>
-    </motion.section>
+    </m.section>
   )
 }

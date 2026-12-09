@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import { personalInfo } from '../data'
 
 const child = {
@@ -33,7 +33,7 @@ const principles = [
 
 export default function Manifesto() {
   return (
-    <motion.section
+    <m.section
       id="philosophy"
       className="manifesto"
       variants={stagger}
@@ -47,25 +47,25 @@ export default function Manifesto() {
 
       <div className="manifesto-inner">
         <div className="manifesto-hero">
-          <motion.h2 className="manifesto-quote" variants={child}>
+          <m.h2 className="manifesto-quote" variants={child}>
             I don't write <span className="text-stroke">code</span>.<br />
             I build systems<br />
             that <span className="text-fill">compound</span>.
-          </motion.h2>
+          </m.h2>
 
-          <motion.div className="manifesto-now" variants={child}>
+          <m.div className="manifesto-now" variants={child}>
             {nowRows.map((r) => (
               <div key={r.k} className="manifesto-now-row">
                 <span className="manifesto-now-key">{r.k}</span>
                 <span className="manifesto-now-val">{r.v}</span>
               </div>
             ))}
-          </motion.div>
+          </m.div>
         </div>
 
         <div className="manifesto-grid">
           {principles.map((p) => (
-            <motion.div key={p.num} className="manifesto-principle" variants={child}>
+            <m.div key={p.num} className="manifesto-principle" variants={child}>
               <div className="manifesto-principle-num">{p.num}</div>
               <div className="manifesto-principle-title">
                 {p.title}
@@ -77,10 +77,10 @@ export default function Manifesto() {
                 )}
               </div>
               <div className="manifesto-principle-body">{p.body}</div>
-            </motion.div>
+            </m.div>
           ))}
         </div>
       </div>
-    </motion.section>
+    </m.section>
   )
 }

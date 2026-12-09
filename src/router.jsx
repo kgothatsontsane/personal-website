@@ -1,17 +1,20 @@
-import { useSyncExternalStore } from 'react'
+import { createContext, useContext, useSyncExternalStore } from 'react'
 
 export const PAGES = ['/', '/about', '/research', '/projects', '/blog', '/contact']
+export const RouteContext = createContext(null)
+
+const isServer = typeof window === 'undefined'
 
 function normalize(path) {
-  const p = path.replace(/\/+$/, '') || '/'
+  const p = (path || '').replace(/\/+$/, '') || '/'
   return PAGES.includes(p) ? p : '/'
 }
 
-let route = normalize(location.pathname)
+let route = normalize(globalThis.location?.pathname)
 let navDir = null // forward | back | null (same-page reload)
 const listeners = new Set()
 
-function subscribe(cb) { listeners.add(cb); return () => listeners.delete(cb) }
+function subscribe(cb) { if (isServer) return () => {}; listeners.add(cb); return () => listeners.delete(cb) }
 function snapshot() { return route }
 
 function update(fromPopstate) {
@@ -21,15 +24,16 @@ function update(fromPopstate) {
     currentIdx = idx
   }
   route = normalize(location.pathname)
-  window.scrollTo(0, 0)
+  window.scrollTo({ top: 0, behavior: 'instant' })
   listeners.forEach(l => l())
 }
 
-let currentIdx = history.state?.idx ?? 0
+let currentIdx = globalThis.history?.state?.idx ?? 0
 
-window.addEventListener('popstate', () => update(true))
+if (!isServer) window.addEventListener('popstate', () => update(true))
 
 export function navigate(path) {
+  if (isServer) return
   const next = normalize(path)
   if (next === route) return
   currentIdx += 1
@@ -47,6 +51,7 @@ export function getNavDir() {
 const CLASS = 'route-live-region'
 
 export function setRouteText(text) {
+  if (isServer) return
   let el = document.getElementById(CLASS)
   if (!el) {
     el = document.createElement('div')
@@ -77,5 +82,7 @@ export function Link({ href, onClick, children, ...rest }) {
 }
 
 export function useRoute() {
-  return useSyncExternalStore(subscribe, snapshot)
+  const ssrRoute = useContext(RouteContext)
+  const clientRoute = useSyncExternalStore(subscribe, snapshot, () => '/')
+  return ssrRoute ?? clientRoute
 }

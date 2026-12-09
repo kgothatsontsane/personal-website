@@ -111,7 +111,7 @@ VARIANTS = {
     },
     'engineering-lead': {
         'title': 'Software Engineering Lead — Hands-On Full Stack',
-        'summary': 'Hands-on engineering lead with 8+ years in software development, including team leadership, '
+        'summary': 'Hands-on engineering lead with 7+ years in software development, including team leadership, '
                    'mentoring and delivery ownership. Splits time between coding and allocating work, coaching '
                    'developers, running code reviews and maintaining quality standards. Strong full-stack background '
                    'in APIs, databases and integrations (Java/Spring Boot, React, TypeScript), cloud deployments '
@@ -139,7 +139,7 @@ def setup(doc):
     sec.top_margin = sec.bottom_margin = Inches(0.6)
     sec.left_margin = sec.right_margin = Inches(0.7)
     normal = doc.styles['Normal']
-    normal.font.name = FONT
+    normal.font.name = 'Arial'
     normal.font.size = Pt(10.5)
     normal.paragraph_format.space_after = Pt(2)
     normal.paragraph_format.line_spacing = 1.12
@@ -169,8 +169,7 @@ def build(variant_key, spec, path):
     setup(doc)
     p = para(doc, NAME, size=22, after=2)
     p.runs[0].font.name = 'Cormorant Garamond SemiBold'
-    p = para(doc, spec['title'], size=11.5, color=(0x1F, 0x4E, 0x79), after=2)
-    p.runs[0].font.name = FONT_MEDIUM
+    para(doc, spec['title'], size=11.5, bold=True, color=(0x1F, 0x4E, 0x79), after=2)
     para(doc, CONTACT, size=9, after=4)
 
     heading(doc, 'Professional Summary')
@@ -225,7 +224,7 @@ def build(variant_key, spec, path):
     for p in doc.paragraphs:
         for r in p.runs:
             if not r.font.name:
-                r.font.name = FONT
+                r.font.name = 'Arial'
 
     doc.save(path)
     print(path)
@@ -237,18 +236,28 @@ pdfmetrics.registerFont(TTFont('Poppins-Medium', os.path.join(FONT_DIR, 'Poppins
 pdfmetrics.registerFontFamily('Poppins', normal='Poppins', bold='Poppins-Medium')
 pdfmetrics.registerFont(TTFont('Cormorant SemiBold', os.path.join(FONT_DIR, 'CormorantGaramond-SemiBold.ttf')))
 
+SYSTEM_ARIAL = '/System/Library/Fonts/Supplemental/Arial.ttf'
+SYSTEM_ARIAL_BOLD = '/System/Library/Fonts/Supplemental/Arial Bold.ttf'
+if os.path.exists(SYSTEM_ARIAL):
+    pdfmetrics.registerFont(TTFont('Arial', SYSTEM_ARIAL))
+    pdfmetrics.registerFont(TTFont('Arial-Bold', SYSTEM_ARIAL_BOLD))
+    pdfmetrics.registerFontFamily('Arial', normal='Arial', bold='Arial-Bold')
+    BODY_FONT = 'Arial'
+else:
+    BODY_FONT = 'Helvetica'
+
 BLUE = HexColor('#1F4E79')
 GREY = HexColor('#555555')
 
 
-def ps(name, size, leading, font='Poppins', before=0, after=2, color=None):
+def ps(name, size, leading, font=BODY_FONT, before=0, after=2, color=None):
     return ParagraphStyle(name, fontName=font, fontSize=size, leading=leading,
                           alignment=TA_LEFT, spaceBefore=before, spaceAfter=after,
                           textColor=color or HexColor('#000000'))
 
 
 S_NAME = ps('name', 22, 26, 'Cormorant SemiBold', after=2)
-S_TITLE = ps('title', 11.5, 14, 'Poppins-Medium', after=2, color=BLUE)
+S_TITLE = ps('title', 11.5, 14, BODY_FONT, after=2, color=BLUE)
 S_SMALL = ps('small', 9, 11, after=4)
 S_BODY = ps('body', 10.5, 12.6)
 S_HEAD = ps('head', 11, 13, 'Poppins-Medium', before=8, after=3, color=BLUE)
@@ -258,7 +267,7 @@ S_LINE = ps('line', 10, 12, after=2)
 
 
 def med(text, size=None):
-    return f'<font name="Poppins-Medium">{escape(text)}</font>'
+    return f'<b>{escape(text)}</b>'
 
 
 def build_pdf(spec, path):

@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import { certifications } from '../data'
 
 const stagger = {
@@ -20,7 +20,7 @@ const issuerColors = {
 
 export default function Certifications() {
   return (
-    <motion.section
+    <m.section
       id="certifications"
       className="section"
       style={{ minHeight: 'auto', padding: '4rem 2rem' }}
@@ -29,17 +29,17 @@ export default function Certifications() {
       whileInView="visible"
       viewport={{ once: true, amount: 0.2 }}
     >
-      <motion.h2 className="section-title" variants={child} style={{ fontSize: '3rem', marginBottom: '2rem' }}>
+      <m.h2 className="section-title" variants={child} style={{ fontSize: '3rem', marginBottom: '2rem' }}>
         Certified <span>& Verified</span>
-      </motion.h2>
+      </m.h2>
 
-      <motion.div variants={child} style={{
+      <m.div variants={child} style={{
         display: 'grid',
         gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
         gap: '0.75rem',
       }}>
         {certifications.map((cert, i) => (
-          <motion.div
+          <m.div
             key={i}
             initial={{ opacity: 0, x: -20 }}
             whileInView={{ opacity: 1, x: 0 }}
@@ -101,9 +101,9 @@ export default function Certifications() {
             }}>
               ✓
             </div>
-          </motion.div>
+          </m.div>
         ))}
-      </motion.div>
-    </motion.section>
+      </m.div>
+    </m.section>
   )
 }

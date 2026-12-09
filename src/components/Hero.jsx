@@ -1,10 +1,11 @@
 import { useState, useEffect, useRef } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { m, AnimatePresence } from 'framer-motion'
 import { personalInfo, specializations, certifications, missions } from '../data'
 import { Link, getNavDir } from '../router'
+import { storage } from '../storage'
 
 const roles = [
-  'Full-Stack Developer',
+  'AI First - Full-Stack Engineer',
   'AI Integrator',
   'Systems Architect',
   'API Engineer',
@@ -17,13 +18,20 @@ function TypingRole() {
   const [deleting, setDeleting] = useState(false)
 
   useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setText(roles[roleIdx])
+      return
+    }
     const current = roles[roleIdx]
-    const timeout = setTimeout(() => {
+    let hold
+    let timeout
+    let cancelled = false
+    const step = () => {
+      if (cancelled) return
+      if (document.hidden) { timeout = setTimeout(step, 1000); return }
       if (!deleting) {
         setText(current.slice(0, text.length + 1))
-        if (text.length + 1 === current.length) {
-          setTimeout(() => setDeleting(true), 2000)
-        }
+        if (text.length + 1 === current.length) hold = setTimeout(() => setDeleting(true), 2000)
       } else {
         setText(current.slice(0, text.length - 1))
         if (text.length - 1 === 0) {
@@ -31,8 +39,9 @@ function TypingRole() {
           setRoleIdx((roleIdx + 1) % roles.length)
         }
       }
-    }, deleting ? 40 : 80)
-    return () => clearTimeout(timeout)
+    }
+    timeout = setTimeout(step, deleting ? 40 : 80)
+    return () => { cancelled = true; clearTimeout(timeout); clearTimeout(hold) }
   }, [text, deleting, roleIdx])
 
   return (
@@ -63,19 +72,17 @@ const BOOT_STAGES = [
 ]
 
 export default function Hero() {
-  // Loader plays only on the first page load of the session;
-  // return visits get the fast direction-aware K-fill instead.
-  const booted = sessionStorage.getItem('booted') === '1'
-  const [loading, setLoading] = useState(!booted)
+  // Server and first client render are identical; the session gate is checked after hydration.
+  const [firstBoot, setFirstBoot] = useState(true)
+  const [loading, setLoading] = useState(true)
   const [progress, setProgress] = useState(0)
   const [log, setLog] = useState([])
-  const [ready, setReady] = useState(booted)
-  const [showContent, setShowContent] = useState(booted)
+  const [ready, setReady] = useState(false)
+  const [showContent, setShowContent] = useState(false)
   const intervalRef = useRef(null)
-  const readyRef = useRef(booted)
-  const loadingRef = useRef(!booted)
+  const readyRef = useRef(false)
+  const loadingRef = useRef(true)
   const stalledRef = useRef(false)
-  const firstBootRef = useRef(!booted) // stays true across re-render: first boot = loader, no K-fill
 
   // Phased boot sequence — stages unlock as progress crosses thresholds,
   // increments ease off near the end, with one occasional mid-sequence stall.
@@ -114,17 +121,30 @@ export default function Hero() {
     return () => clearTimeout(intervalRef.current)
   }, [])
 
+  useEffect(() => {
+    if (storage.getSession('booted') !== '1') return
+    setFirstBoot(false)
+    readyRef.current = true
+    loadingRef.current = false
+    setReady(true)
+    setLoading(false)
+    setShowContent(true)
+  }, [])
+
   const doTransition = () => {
     if (!readyRef.current) return
     loadingRef.current = false
     setLoading(false)
-    sessionStorage.setItem('booted', '1')
+    storage.setSession('booted', '1')
     setTimeout(() => setShowContent(true), 80)
   }
 
   useEffect(() => {
     if (!loading) return
-    const onKey = () => readyRef.current && doTransition()
+    const onKey = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') return
+      if (readyRef.current) doTransition()
+    }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [loading])
@@ -141,7 +161,7 @@ export default function Hero() {
 
   const nameFirst = personalInfo.name.split(' ')[0]
   const nameRest = personalInfo.name.split(' ').slice(1).join(' ')
-  const kDir = firstBootRef.current ? 'static' : (getNavDir() ?? 'none')
+  const kDir = firstBoot ? 'static' : (getNavDir() ?? 'none')
 
   const loaderTitle = [...LOADER_TITLES].reverse().find((t) => progress >= t.at)?.text ?? LOADER_TITLES[0].text
 
@@ -156,20 +176,23 @@ const heroStats = [
     <>
       <AnimatePresence>
         {loading && (
-          <motion.div
+          <m.div
             className="loading-screen"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Loading portfolio"
             onClick={() => readyRef.current && doTransition()}
             initial={{ opacity: 1 }}
             exit={{ opacity: 0, transition: { duration: 0.4 } }}
           >
-            <motion.div
+            <m.div
               key={loaderTitle}
               className="loading-text"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1, transition: { duration: 0.25 } }}
             >
               {loaderTitle}
-            </motion.div>
+            </m.div>
             <div className="loading-bar-track">
               <div className="loading-bar-fill" style={{ width: `${progress}%` }} />
             </div>
@@ -181,17 +204,25 @@ const heroStats = [
                 </div>
               ))}
             </div>
-            {ready && <div className="loading-prompt">▸ PRESS ANY KEY TO CONTINUE</div>}
-          </motion.div>
+            {ready && (
+              <>
+                <div className="loading-prompt">▸ PRESS ANY KEY TO CONTINUE</div>
+                <button type="button" className="loading-skip" onClick={() => doTransition()}>
+                  SKIP INTRO →
+                </button>
+              </>
+            )}
+          </m.div>
         )}
       </AnimatePresence>
 
-      <motion.section
+      <m.section
         id="hero"
         className="hero hero-full"
         variants={heroVariants}
         initial="hidden"
         animate={showContent ? 'visible' : 'hidden'}
+        inert={loading}
       >
         <div className="hero-edge" />
         <img
@@ -205,7 +236,7 @@ const heroStats = [
           aria-hidden="true"
         />
         <div className="hero-sparkle" aria-hidden="true" />
-        <motion.div
+        <m.div
           className="hero-monogram"
           variants={{
             hidden: { opacity: 0, scale: 0.9 },
@@ -213,32 +244,32 @@ const heroStats = [
           }}
         >
           KN
-        </motion.div>
+        </m.div>
 
         <div className="hero-content">
-          <motion.div className="hero-label" variants={childVariants}>
+          <m.div className="hero-label" variants={childVariants}>
             {personalInfo.tagline}
-          </motion.div>
-          <motion.div className="hero-name-block" variants={childVariants}>
-            <div className="hero-name hero-name-first">
+          </m.div>
+          <m.div className="hero-name-block" variants={childVariants}>
+            <h1 className="hero-name hero-name-first">
               <span className="hero-k" data-dir={kDir}>
                 <span className="hero-k-outline" aria-hidden="true">{nameFirst.slice(0, 1)}</span>
                 <span className="hero-k-solid">{nameFirst.slice(0, 1)}</span>
               </span>{nameFirst.slice(1)}
-            </div>
+            </h1>
             <div className="hero-name hero-name-last">
               <span className="text-stroke-hero" data-text={nameRest}>
                 {nameRest}
               </span>
             </div>
-          </motion.div>
-          <motion.div className="hero-meta" variants={childVariants}>
+          </m.div>
+          <m.div className="hero-meta" variants={childVariants}>
             <div className="hero-meta-line"><span className="hero-typing-wrap"><TypingRole /></span></div>
             <div className="hero-meta-line">{personalInfo.location}</div>
             <div className="hero-meta-line">{personalInfo.missionCount}+ Years of Experience</div>
-          </motion.div>
+          </m.div>
 
-          <motion.div className="hero-cta" variants={childVariants}>
+          <m.div className="hero-cta" variants={childVariants}>
             <Link className="btn-primary" href="/projects">View Projects</Link>
             <Link className="btn-secondary" href="/contact">Contact</Link>
             <a
@@ -246,15 +277,15 @@ const heroStats = [
               href="/kgothatso-ntsane-resume.pdf"
               download
             >
-              <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5">
+              <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
                 <path d="M6 1v8M3 6l3 3 3-3M2 10h8" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
               Download CV
             </a>
-          </motion.div>
+          </m.div>
         </div>
         <div className="hero-edge-bottom" />
-      </motion.section>
+      </m.section>
     </>
   )
 }

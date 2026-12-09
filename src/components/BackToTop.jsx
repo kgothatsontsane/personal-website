@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { m, AnimatePresence } from 'framer-motion'
 
 export default function BackToTop() {
   const [show, setShow] = useState(false)
@@ -25,7 +25,7 @@ export default function BackToTop() {
   return (
     <AnimatePresence>
       {show && (
-        <motion.button
+        <m.button
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 20 }}
@@ -53,7 +53,7 @@ export default function BackToTop() {
           }}
         >
           ↑
-        </motion.button>
+        </m.button>
       )}
     </AnimatePresence>
   )

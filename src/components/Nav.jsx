@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Link, useRoute } from '../router'
 import useTheme from '../useTheme'
 
@@ -16,11 +16,31 @@ export default function Nav({ onSearchOpen }) {
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [scrollPct, setScrollPct] = useState(0)
+  const navRef = useRef(null)
+  const burgerRef = useRef(null)
   const { theme, toggle } = useTheme()
 
   useEffect(() => {
     setMenuOpen(false)
   }, [route])
+
+  useEffect(() => {
+    if (!menuOpen) return
+    const onKey = (e) => {
+      if (e.key === 'Escape') { setMenuOpen(false); burgerRef.current?.focus() }
+    }
+    const onDown = (e) => {
+      if (!navRef.current?.contains(e.target)) setMenuOpen(false)
+    }
+    document.addEventListener('keydown', onKey)
+    document.addEventListener('pointerdown', onDown)
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.removeEventListener('pointerdown', onDown)
+      document.body.style.overflow = ''
+    }
+  }, [menuOpen])
 
   useEffect(() => {
     let ticking = false
@@ -46,7 +66,7 @@ export default function Nav({ onSearchOpen }) {
   }, [])
 
   return (
-    <nav className={`nav${scrolled ? ' scrolled' : ''}`} role="navigation" aria-label="Main navigation">
+    <nav ref={navRef} className={`nav${scrolled ? ' scrolled' : ''}`} role="navigation" aria-label="Main navigation">
       <Link className="nav-logo" href="/">
         <span className="nav-logo-k">K</span>
         <span className="nav-logo-text">GOTHATSO</span>
@@ -54,7 +74,7 @@ export default function Nav({ onSearchOpen }) {
         <div className="nav-logo-progress" style={{ width: `${scrollPct}%` }} />
       </Link>
 
-      <ul className={`nav-links${menuOpen ? ' open' : ''}`} role="list">
+      <ul id="nav-links" className={`nav-links${menuOpen ? ' open' : ''}`} role="list">
         {NAV_LINKS.map(({ label, path }) => (
           <li key={path}>
             <Link
@@ -104,10 +124,12 @@ export default function Nav({ onSearchOpen }) {
         </button>
 
         <button
+          ref={burgerRef}
           className={`nav-burger${menuOpen ? ' open' : ''}`}
           onClick={() => setMenuOpen(!menuOpen)}
           aria-label={menuOpen ? 'Close menu' : 'Open menu'}
           aria-expanded={menuOpen}
+          aria-controls="nav-links"
         >
           <span /><span /><span />
         </button>

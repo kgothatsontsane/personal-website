@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import { research } from '../researchData'
 
 const child = {
@@ -8,7 +8,7 @@ const child = {
 
 export default function Research() {
   return (
-    <motion.section
+    <m.section
       id="research"
       className="section"
       variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.1 } } }}
@@ -16,12 +16,12 @@ export default function Research() {
       whileInView="visible"
       viewport={{ once: true, amount: 0.1 }}
     >
-      <motion.div className="section-label" variants={child}>// PUBLISHED WORK</motion.div>
-      <motion.h2 className="section-title" variants={child}>
+      <m.div className="section-label" variants={child}>// PUBLISHED WORK</m.div>
+      <m.h1 className="section-title" variants={child}>
         Honours <span>Research</span>
-      </motion.h2>
+      </m.h1>
 
-      <motion.a
+      <m.a
         className="research-poster"
         variants={child}
         href={research.poster}
@@ -31,10 +31,10 @@ export default function Research() {
       >
         <img src={research.poster} alt={`Research poster — ${research.title}`} loading="lazy" decoding="async" />
         <span className="research-poster-hint">OPEN FULL RESOLUTION ↗</span>
-      </motion.a>
+      </m.a>
 
       <div className="research-grid">
-        <motion.div className="research-main" variants={child}>
+        <m.div className="research-main" variants={child}>
           <div className="research-card">
             <div className="research-meta-row">
               <span className="research-pill">{research.kind}</span>
@@ -79,10 +79,10 @@ export default function Research() {
               {research.refs.map((r) => <li key={r}>{r}</li>)}
             </ul>
           </div>
-        </motion.div>
+        </m.div>
       </div>
 
-      <motion.div className="research-report" variants={child}>
+      <m.div className="research-report" variants={child}>
         <div className="research-report-head">
           <span className="research-callout-label">REPORT DRAFT</span>
           <h4 className="research-report-title">{research.title}</h4>
@@ -99,7 +99,7 @@ export default function Research() {
         >
           <a href={research.report} target="_blank" rel="noopener noreferrer">Open the report draft PDF</a>
         </object>
-      </motion.div>
-    </motion.section>
+      </m.div>
+    </m.section>
   )
 }

@@ -1,35 +1,40 @@
-import { useState, useEffect } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { useState, useEffect, useRef } from 'react'
+import { m, AnimatePresence } from 'framer-motion'
 
-const KONAMI = [38,38,40,40,37,39,37,39,66,65]
+const KONAMI = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a']
 
 export default function Wasted() {
   const [show, setShow] = useState(false)
-  const [idx, setIdx] = useState(0)
+  const idxRef = useRef(0)
+  const timeoutRef = useRef(null)
 
   useEffect(() => {
     const onKey = (e) => {
-      if (e.keyCode === KONAMI[idx]) {
-        const next = idx + 1
+      const key = e.key.length === 1 ? e.key.toLowerCase() : e.key
+      if (key === KONAMI[idxRef.current]) {
+        const next = idxRef.current + 1
         if (next === KONAMI.length) {
           setShow(true)
-          setTimeout(() => setShow(false), 3000)
-          setIdx(0)
+          timeoutRef.current = setTimeout(() => setShow(false), 3000)
+          idxRef.current = 0
         } else {
-          setIdx(next)
+          idxRef.current = next
         }
       } else {
-        setIdx(0)
+        idxRef.current = 0
       }
     }
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [idx])
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      if (timeoutRef.current) clearTimeout(timeoutRef.current)
+    }
+  }, [])
 
   return (
     <AnimatePresence>
       {show && (
-        <motion.div
+        <m.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0, transition: { duration: 1 } }}
@@ -64,7 +69,7 @@ export default function Wasted() {
           }}>
             KONAMI CODE ACTIVATED
           </div>
-        </motion.div>
+        </m.div>
       )}
     </AnimatePresence>
   )

@@ -25,7 +25,12 @@ export default function Particles() {
       canvas.height = window.innerHeight
     }
     resize()
-    window.addEventListener('resize', resize)
+    let resizeTimer
+    const onResize = () => {
+      clearTimeout(resizeTimer)
+      resizeTimer = setTimeout(resize, 200)
+    }
+    window.addEventListener('resize', onResize)
 
     for (let i = 0; i < count; i++) {
       particles.push({
@@ -58,12 +63,13 @@ export default function Particles() {
       animId = requestAnimationFrame(draw)
     }
     animId = requestAnimationFrame(draw)
-    const onVis = () => { if (!document.hidden) { last = 0; animId = requestAnimationFrame(draw) } }
+    const onVis = () => { if (!document.hidden) last = 0 }
     document.addEventListener('visibilitychange', onVis)
 
     return () => {
       cancelAnimationFrame(animId)
-      window.removeEventListener('resize', resize)
+      clearTimeout(resizeTimer)
+      window.removeEventListener('resize', onResize)
       document.removeEventListener('visibilitychange', onVis)
     }
   }, [enabled])

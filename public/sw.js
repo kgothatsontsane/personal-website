@@ -1,25 +1,48 @@
-const CACHE = 'kgothatso-v2';
+const CACHE = 'kgothatso-v3';
+const PREFIX = 'kgothatso-';
 const ASSETS = ['/', '/index.html', '/favicon.svg', '/og.png'];
+
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  e.waitUntil(
+    caches.open(CACHE)
+      .then(c => Promise.allSettled(ASSETS.map(url => c.add(url))))
+      .then(() => self.skipWaiting())
+  );
 });
+
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(
+    caches.keys()
+      .then(keys => Promise.all(keys.filter(k => k.startsWith(PREFIX) && k !== CACHE).map(k => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
 });
+
+async function store(request, res) {
+  if (res && res.ok) {
+    const cache = await caches.open(CACHE);
+    await cache.put(request, res.clone());
+  }
+  return res;
+}
+
 self.addEventListener('fetch', e => {
-  const url = new URL(e.request.url);
-  // Cache-first for hashed assets, network-first for HTML
-  if (url.pathname.startsWith('/assets/')) {
-    e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(res => {
-      caches.open(CACHE).then(c => c.put(e.request, res.clone()));
-      return res;
-    })));
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+
+  if (req.mode === 'navigate' || url.pathname === '/' || url.pathname.endsWith('.html')) {
+    e.respondWith(
+      fetch(req)
+        .then(res => store(req, res))
+        .catch(() => caches.match(req).then(r => r || caches.match('/index.html')))
+    );
     return;
   }
-  if (e.request.mode === 'navigate' || url.pathname === '/' || url.pathname.endsWith('.html')) {
-    e.respondWith(fetch(e.request).then(res => {
-      caches.open(CACHE).then(c => c.put(e.request, res.clone()));
-      return res;
-    }).catch(() => caches.match(e.request).then(r => r || caches.match('/index.html'))));
+
+  if (url.origin === self.location.origin) {
+    e.respondWith(
+      caches.match(req).then(r => r || fetch(req).then(res => store(req, res)))
+    );
   }
 });

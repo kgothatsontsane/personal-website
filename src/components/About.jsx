@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import { personalInfo } from '../data'
 
 const stagger = {
@@ -101,7 +101,7 @@ function CodeBlock() {
 
 export default function About() {
   return (
-    <motion.section
+    <m.section
       id="about"
       className="section"
       variants={stagger}
@@ -109,12 +109,12 @@ export default function About() {
       whileInView="visible"
       viewport={{ once: true, amount: 0.1 }}
     >
-      <motion.h2 className="section-title" variants={child}>
+      <m.h1 className="section-title" variants={child}>
         The <span>Engineer</span>
-      </motion.h2>
+      </m.h1>
 
       <div className="about-grid" style={{ alignItems: 'stretch' }}>
-        <motion.div className="about-portrait-frame" variants={child} style={{ position: 'relative', overflow: 'hidden', alignSelf: 'stretch', display: 'flex', flexDirection: 'column', minHeight: '380px' }}>
+        <m.div className="about-portrait-frame" variants={child} style={{ position: 'relative', overflow: 'hidden', alignSelf: 'stretch', display: 'flex', flexDirection: 'column', minHeight: '380px' }}>
           {personalInfo.aboutImage && (
             <img
               src={personalInfo.aboutImage}
@@ -145,9 +145,9 @@ export default function About() {
               </div>
             </div>
           </div>
-        </motion.div>
+        </m.div>
 
-        <motion.div variants={child}>
+        <m.div variants={child}>
           <p className="about-bio">{personalInfo.bio}</p>
 
           <div className="about-stats">
@@ -162,8 +162,8 @@ export default function About() {
           </div>
 
           <CodeBlock />
-        </motion.div>
+        </m.div>
       </div>
-    </motion.section>
+    </m.section>
   )
 }

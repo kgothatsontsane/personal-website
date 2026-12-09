@@ -1,6 +1,7 @@
 import { useState, useRef } from 'react'
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import { contactInfo } from '../data'
+import { storage } from '../storage'
 
 const stagger = {
   hidden: { opacity: 0 },
@@ -52,6 +53,7 @@ function sanitize(v) {
 export default function Contact() {
   const [submitted, setSubmitted] = useState(false)
   const [error, setError] = useState('')
+  const [invalidField, setInvalidField] = useState(null)
   const [form, setForm] = useState({
     name: '', email: '', company: '', type: '', budget: '', timeline: '', message: '', website: ''
   })
@@ -60,11 +62,13 @@ export default function Contact() {
   const handleChange = (e) => {
     setForm(prev => ({ ...prev, [e.target.name]: e.target.value }))
     if (error) setError('')
+    if (invalidField === e.target.name) setInvalidField(null)
   }
 
   const handleSubmit = (e) => {
     e.preventDefault()
     setError('')
+    setInvalidField(null)
 
     // Honeypot — bots fill hidden field
     if (form.website) {
@@ -75,7 +79,7 @@ export default function Contact() {
 
     // Rate limit — 1 per 60s
     const now = Date.now()
-    const last = Number(localStorage.getItem('contact_last') || 0)
+    const last = Number(storage.get('contact_last') || 0)
     if (now - last < RATE_LIMIT_MS || now - lastSubmitRef.current < RATE_LIMIT_MS) {
       setError('Please wait a minute before sending another message.')
       return
@@ -85,13 +89,19 @@ export default function Contact() {
     const email = form.email.trim()
     const message = sanitize(form.message)
 
-    if (name.length < 2) { setError('Please enter your full name.'); return }
-    if (!EMAIL_RE.test(email)) { setError('Please enter a valid email address.'); return }
-    if (message.length < 10) { setError('Please add a bit more detail (at least 10 characters).'); return }
+    const fail = (field, text) => {
+      setError(text)
+      setInvalidField(field)
+      document.getElementById(field)?.focus()
+      return true
+    }
+    if (name.length < 2 && fail('name', 'Please enter your full name.')) return
+    if (!EMAIL_RE.test(email) && fail('email', 'Please enter a valid email address.')) return
+    if (message.length < 10 && fail('message', 'Please add a bit more detail (at least 10 characters).')) return
 
     // Build mailto — works with Zoho/Gmail, no backend needed
     // TODO: replace with fetch to Zoho/Resend/Formspree when hire@kgothatso.me is live
-    const to = contactInfo.email // nvisionfactory@gmail.com → swap to hire@kgothatso.me after Zoho
+    const to = contactInfo.email
     const subject = `Portfolio inquiry: ${form.type || 'General'} — ${name}`
     const bodyLines = [
       `Name: ${name}`,
@@ -107,7 +117,7 @@ export default function Contact() {
     const mailto = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
 
     lastSubmitRef.current = now
-    localStorage.setItem('contact_last', String(now))
+    storage.set('contact_last', String(now))
 
     // Open mail client
     window.location.href = mailto
@@ -120,17 +130,17 @@ export default function Contact() {
   }
 
   return (
-    <motion.section
+    <m.section
       id="contact"
       className="section contact-section"
       variants={stagger}
       initial="visible"
     >
       <div className="contact-layout">
-        <motion.div className="contact-left" variants={child}>
-          <h2 className="contact-title">
+        <m.div className="contact-left" variants={child}>
+          <h1 className="contact-title">
             Let's <span>Talk</span>
-          </h2>
+          </h1>
           <p className="contact-intro">
             Tell me about the problem you're solving — I'll tell you if I can help.
           </p>
@@ -159,7 +169,7 @@ export default function Contact() {
                 <div className="contact-option-sub">PDF, last updated {new Date().getFullYear()}</div>
               </div>
             </a>
-            <a className="contact-option" href={`tel:${contactInfo.phone}`}>
+            <a className="contact-option" href="tel:+27828447650">
               <span className="contact-option-num">04</span>
               <div className="contact-option-text">
                 <div className="contact-option-title">Schedule a Call</div>
@@ -168,9 +178,9 @@ export default function Contact() {
             </a>
           </div>
 
-        </motion.div>
+        </m.div>
 
-        <motion.div className="contact-right" variants={child}>
+        <m.div className="contact-right" variants={child}>
           <div className="contact-terminal">
             <form className="contact-form" onSubmit={handleSubmit} noValidate>
               {/* Honeypot — hidden from users, visible to bots */}
@@ -182,11 +192,11 @@ export default function Contact() {
               <div className="contact-grid">
                 <div className="contact-field">
                   <label htmlFor="name">Name <span className="contact-req">*</span></label>
-                  <input id="name" name="name" type="text" placeholder="Your full name" value={form.name} onChange={handleChange} required autoComplete="name" maxLength={100} />
+                  <input id="name" name="name" type="text" placeholder="Your full name" value={form.name} onChange={handleChange} required autoComplete="name" maxLength={100} aria-invalid={invalidField === 'name'} aria-describedby={invalidField === 'name' ? 'form-error' : undefined} />
                 </div>
                 <div className="contact-field">
                   <label htmlFor="email">Email <span className="contact-req">*</span></label>
-                  <input id="email" name="email" type="email" placeholder="you@company.com" value={form.email} onChange={handleChange} required autoComplete="email" maxLength={150} inputMode="email" />
+                  <input id="email" name="email" type="email" placeholder="you@company.com" value={form.email} onChange={handleChange} required autoComplete="email" maxLength={150} inputMode="email" aria-invalid={invalidField === 'email'} aria-describedby={invalidField === 'email' ? 'form-error' : undefined} />
                 </div>
               </div>
 
@@ -219,21 +229,21 @@ export default function Contact() {
 
               <div className="contact-field">
                 <label htmlFor="message">Message <span className="contact-req">*</span></label>
-                <textarea id="message" name="message" placeholder="Tell me about the project, the problem, the timeline, and what success looks like." rows={5} value={form.message} onChange={handleChange} required maxLength={2000} />
+                <textarea id="message" name="message" placeholder="Tell me about the project, the problem, the timeline, and what success looks like." rows={5} value={form.message} onChange={handleChange} required maxLength={2000} aria-invalid={invalidField === 'message'} aria-describedby={invalidField === 'message' ? 'form-error' : undefined} />
               </div>
 
-              {error && <div role="alert" style={{ fontFamily: 'var(--font-mono)', fontSize: '0.7rem', color: '#ff5555', border: '1px solid rgba(255,85,85,0.3)', padding: '8px 10px', borderRadius: '4px' }}>{error}</div>}
+              {error && <div id="form-error" role="alert" style={{ fontFamily: 'var(--font-mono)', fontSize: '0.7rem', color: '#ff5555', border: '1px solid rgba(255,85,85,0.3)', padding: '8px 10px', borderRadius: '4px' }}>{error}</div>}
 
               <button type="submit" className="contact-submit" disabled={submitted} aria-live="polite">
-                {submitted ? '✓ Opening email client — I\'ll respond within 24h' : 'Send Message'}
+                {submitted ? '✓ Opening your email app…' : 'Send Message'}
               </button>
               <p style={{ fontFamily: 'var(--font-mono)', fontSize: '0.55rem', color: 'var(--fg-dim)', marginTop: '8px', lineHeight: 1.5 }}>
-                No backend — opens your email client to {contactInfo.email}. Add hire@kgothatso.me after Zoho setup.
+                No backend — this opens your email client addressed to {contactInfo.email}.
               </p>
             </form>
           </div>
-        </motion.div>
+        </m.div>
       </div>
-    </motion.section>
+    </m.section>
   )
 }

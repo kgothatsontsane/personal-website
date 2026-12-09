@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { m, AnimatePresence } from 'framer-motion'
 import { skillGroups } from '../data'
 
 const levels = ['NOVICE', 'OPERATIVE', 'SPECIALIST', 'ELITE']
@@ -195,8 +195,18 @@ export default function Stats() {
   const group = skillGroups[active]
   const skills = group.skills
 
+  const onTabKey = (e) => {
+    const i = groupKeys.indexOf(active)
+    const next = e.key === 'ArrowRight' ? (i + 1) % groupKeys.length
+      : e.key === 'ArrowLeft' ? (i - 1 + groupKeys.length) % groupKeys.length : null
+    if (next === null) return
+    e.preventDefault()
+    setActive(groupKeys[next])
+    document.getElementById(`skill-tab-${groupKeys[next]}`)?.focus()
+  }
+
   return (
-    <motion.section
+    <m.section
       id="stats"
       className="section"
       initial={false}
@@ -209,14 +219,16 @@ export default function Stats() {
       </h2>
 
       {/* Tabs */}
-      <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '2rem', flexWrap: 'wrap' }} role="tablist" aria-label="Skill categories">
+      <div onKeyDown={onTabKey} style={{ display: 'flex', gap: '0.5rem', marginBottom: '2rem', flexWrap: 'wrap' }} role="tablist" aria-label="Skill categories">
         {groupKeys.map(key => {
           const g = skillGroups[key]
           const isActive = active === key
           return (
             <button
               key={key}
+              id={`skill-tab-${key}`}
               role="tab"
+              aria-controls={`skill-panel-${key}`}
               aria-selected={isActive}
               onClick={() => setActive(key)}
               style={{
@@ -241,13 +253,17 @@ export default function Stats() {
       </div>
 
       <AnimatePresence mode="wait">
-        <motion.div
+        <m.div
           key={active}
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -8 }}
           transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
           className="stats-flex"
+          role="tabpanel"
+          id={`skill-panel-${active}`}
+          aria-labelledby={`skill-tab-${active}`}
+          tabIndex={0}
           style={{ display: 'flex', gap: '3rem', alignItems: 'flex-start', flexWrap: 'wrap' }}
         >
           <div className="radar-wrap" style={{ flex: '0 0 50%', minWidth: '320px' }}>
@@ -300,8 +316,8 @@ export default function Stats() {
               </div>
             )}
           </div>
-        </motion.div>
+        </m.div>
       </AnimatePresence>
-    </motion.section>
+    </m.section>
   )
 }
