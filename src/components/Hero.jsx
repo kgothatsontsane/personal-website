@@ -17,21 +17,23 @@ function TypingRole() {
   const [text, setText] = useState('')
   const [deleting, setDeleting] = useState(false)
 
+  const holdRef = useRef(null)
+
+  useEffect(() => () => clearTimeout(holdRef.current), [])
+
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setText(roles[roleIdx])
       return
     }
     const current = roles[roleIdx]
-    let hold
     let timeout
-    let cancelled = false
     const step = () => {
-      if (cancelled) return
       if (document.hidden) { timeout = setTimeout(step, 1000); return }
       if (!deleting) {
         setText(current.slice(0, text.length + 1))
-        if (text.length + 1 === current.length) hold = setTimeout(() => setDeleting(true), 2000)
+        // ponytail: hold must survive re-renders, so it lives in a ref, not a cleared closure
+        if (text.length + 1 === current.length) holdRef.current = setTimeout(() => setDeleting(true), 2000)
       } else {
         setText(current.slice(0, text.length - 1))
         if (text.length - 1 === 0) {
@@ -41,7 +43,7 @@ function TypingRole() {
       }
     }
     timeout = setTimeout(step, deleting ? 40 : 80)
-    return () => { cancelled = true; clearTimeout(timeout); clearTimeout(hold) }
+    return () => clearTimeout(timeout)
   }, [text, deleting, roleIdx])
 
   return (
