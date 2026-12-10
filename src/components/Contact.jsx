@@ -162,13 +162,20 @@ export default function Contact() {
                 </div>
               </a>
             )}
-            <a className="contact-option" href="/kgothatso-ntsane-resume.pdf" download>
+            <div className="contact-option contact-cv" tabIndex={0}>
               <span className="contact-option-num">03</span>
               <div className="contact-option-text">
                 <div className="contact-option-title">Download CV</div>
-                <div className="contact-option-sub">PDF, last updated {new Date().getFullYear()}</div>
+                <div className="contact-option-sub">Pick the version for your role</div>
               </div>
-            </a>
+              <div className="contact-cv-menu" role="menu" aria-label="Download CV by role">
+                <a role="menuitem" href="/kgothatso-ntsane-resume.pdf" download>Senior Full-Stack (React/Node)</a>
+                <a role="menuitem" href="/cv/ai-first-fullstack.pdf" download>AI-First Full Stack</a>
+                <a role="menuitem" href="/cv/dotnet-fullstack.pdf" download>.NET Full Stack</a>
+                <a role="menuitem" href="/cv/engineering-lead.pdf" download>Engineering Lead</a>
+                <a role="menuitem" href="/cv/ecommerce-fullstack.pdf" download>E-commerce Full Stack</a>
+              </div>
+            </div>
             <a className="contact-option" href="tel:+27828447650">
               <span className="contact-option-num">04</span>
               <div className="contact-option-text">

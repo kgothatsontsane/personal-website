@@ -13,6 +13,11 @@ const routes = [
   { path: '/projects', label: 'Projects', shortcut: 'J' },
   { path: '/blog', label: 'Blog', shortcut: 'B' },
   { path: '/contact', label: 'Contact', shortcut: 'E' },
+  { path: '/kgothatso-ntsane-resume.pdf', label: 'Download CV — Senior Full-Stack' },
+  { path: '/cv/ai-first-fullstack.pdf', label: 'Download CV — AI-First' },
+  { path: '/cv/dotnet-fullstack.pdf', label: 'Download CV — .NET' },
+  { path: '/cv/engineering-lead.pdf', label: 'Download CV — Engineering Lead' },
+  { path: '/cv/ecommerce-fullstack.pdf', label: 'Download CV — E-commerce' },
 ]
 
 const behavior = () =>
@@ -38,6 +43,15 @@ export default function CommandPalette({ open, setOpen }) {
 
   const go = useCallback((r) => {
     setOpen(false)
+    if (r.path.endsWith('.pdf')) {
+      const a = document.createElement('a')
+      a.href = r.path
+      a.download = ''
+      document.body.appendChild(a)
+      a.click()
+      a.remove()
+      return
+    }
     if (r.path !== route) navigate(r.path)
     if (r.anchor) scrollToAnchor(r.anchor)
   }, [route, setOpen])

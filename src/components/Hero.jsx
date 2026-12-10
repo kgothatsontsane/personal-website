@@ -275,16 +275,25 @@ const heroStats = [
           <m.div className="hero-cta" variants={childVariants}>
             <Link className="btn-primary" href="/projects">View Projects</Link>
             <Link className="btn-secondary" href="/contact">Contact</Link>
-            <a
-              className="hero-cv-link"
-              href="/kgothatso-ntsane-resume.pdf"
-              download
-            >
-              <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-                <path d="M6 1v8M3 6l3 3 3-3M2 10h8" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-              Download CV
-            </a>
+            <div className="hero-cv-wrap">
+              <a
+                className="hero-cv-link"
+                href="/kgothatso-ntsane-resume.pdf"
+                download
+              >
+                <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                  <path d="M6 1v8M3 6l3 3 3-3M2 10h8" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                Download CV
+              </a>
+              <div className="hero-cv-menu" role="menu" aria-label="Download CV by role">
+                <a role="menuitem" href="/kgothatso-ntsane-resume.pdf" download>Senior Full-Stack (React/Node)</a>
+                <a role="menuitem" href="/cv/ai-first-fullstack.pdf" download>AI-First Full Stack</a>
+                <a role="menuitem" href="/cv/dotnet-fullstack.pdf" download>.NET Full Stack</a>
+                <a role="menuitem" href="/cv/engineering-lead.pdf" download>Engineering Lead</a>
+                <a role="menuitem" href="/cv/ecommerce-fullstack.pdf" download>E-commerce Full Stack</a>
+              </div>
+            </div>
           </m.div>
         </div>
         <div className="hero-edge-bottom" />

@@ -340,6 +340,60 @@ body {
   color: var(--accent);
 }
 
+.hero-cv-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.hero-cv-menu,
+.contact-cv-menu {
+  display: none;
+  position: absolute;
+  z-index: 100;
+  min-width: 240px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.4rem;
+}
+
+.hero-cv-wrap:hover .hero-cv-menu,
+.hero-cv-wrap:focus-within .hero-cv-menu,
+.contact-cv:hover .contact-cv-menu,
+.contact-cv:focus-within .contact-cv-menu {
+  display: block;
+}
+
+.hero-cv-menu {
+  bottom: calc(100% + 0.4rem);
+  left: 0;
+}
+
+.contact-cv { position: relative; }
+
+.contact-cv-menu { top: calc(100% + 0.4rem); left: 0; }
+
+.hero-cv-menu a,
+.contact-cv-menu a {
+  display: block;
+  padding: 0.55rem 0.8rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.5px;
+  color: var(--fg-secondary);
+  text-decoration: none;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+
+.hero-cv-menu a:hover,
+.hero-cv-menu a:focus-visible,
+.contact-cv-menu a:hover,
+.contact-cv-menu a:focus-visible {
+  background: var(--accent-dim);
+  color: var(--accent);
+}
+
 .hero-sparkle {
   position: absolute;
   inset: 0;
